@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Air Quality Safety Dashboard</title>
+
+<style>
+body{
+  font-family: Arial, sans-serif;
+  background:#eef6f7;
+  margin:0;
+  padding:20px;
+}
+.container{
+  max-width:900px;
+  margin:auto;
+  background:white;
+  padding:20px;
+  border-radius:10px;
+}
+h1{text-align:center;}
+.cards{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+  margin-bottom:20px;
+}
+.card{
+  padding:15px;
+  text-align:center;
+  border-radius:8px;
+  background:#f0f0f0;
+}
+.safe{background:#c8f7c5;}
+.moderate{background:#fff3b0;}
+.unsafe{background:#ffb3b3;}
+
+.inputs{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  margin:15px 0;
+}
+input{
+  padding:10px;
+}
+button{
+  width:100%;
+  padding:12px;
+  background:#007bff;
+  color:white;
+  border:none;
+  border-radius:8px;
+  font-size:16px;
+  cursor:pointer;
+}
+button:hover{background:#0056b3;}
+
+#advice{
+  margin-top:15px;
+  font-weight:bold;
+  text-align:center;
+}
+#time{
+  text-align:center;
+  font-size:14px;
+  margin-top:8px;
+}
+
+canvas{
+  margin-top:20px;
+  width:100%;
+  height:220px;
+  background:#fafafa;
+}
+
+table{
+  width:100%;
+  margin-top:20px;
+  border-collapse:collapse;
+}
+td,th{
+  border:1px solid #ccc;
+  padding:8px;
+  text-align:center;
+}
+
+.toggle{
+  text-align:right;
+  margin-bottom:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="toggle">
+  <button onclick="toggleMode()">Dark Mode</button>
+</div>
+
+<h1>Air Quality Safety Dashboard</h1>
+<p style="text-align:center;">ANN-Based Air Quality Safety Classifier</p>
+
+<div class="cards">
+  <div class="card" id="aqiCard">
+    <h3>AQI</h3>
+    <p id="aqi">--</p>
+    <p id="status">--</p>
+  </div>
+  <div class="card"><h3>CO₂</h3><p>ppm</p></div>
+  <div class="card"><h3>Temperature</h3><p>°F</p></div>
+  <div class="card"><h3>Humidity</h3><p>%</p></div>
+</div>
+
+<div class="inputs">
+  <input type="number" id="pm25" placeholder="PM2.5">
+  <input type="number" id="pm10" placeholder="PM10">
+  <input type="number" id="so2" placeholder="SO₂">
+  <input type="number" id="co" placeholder="CO">
+  <input type="number" id="no2" placeholder="NO₂">
+  <input type="number" id="o3" placeholder="O₃">
+</div>
+
+<button onclick="checkAir()">Check Air Quality</button>
+
+<div id="advice"></div>
+<div id="time"></div>
+
+<canvas id="graph" width="800" height="220"></canvas>
+
+<table>
+<tr><th>AQI Range</th><th>Category</th></tr>
+<tr><td>0–50</td><td>Good</td></tr>
+<tr><td>51–100</td><td>Moderate</td></tr>
+<tr><td>101–200</td><td>Unhealthy</td></tr>
+</table>
+
+</div>
+
+<script>
+function checkAir(){
+  let values=[
+    pm25.value, pm10.value, so2.value,
+    co.value, no2.value, o3.value
+  ];
+
+  if(values.some(v=>v==="")){
+    alert("Enter all values");
+    return;
+  }
+
+  let sum=values.reduce((a,b)=>a+Number(b),0);
+  let avg=sum/values.length;
+  let aqi=Math.round(avg*2);
+
+  let status="", advice="";
+  let card=document.getElementById("aqiCard");
+
+  if(aqi<=50){
+    status="Safe";
+    advice="Good time for outdoor activities.";
+    card.className="card safe";
+  }else if(aqi<=100){
+    status="Moderate";
+    advice="Sensitive people should limit outdoor exposure.";
+    card.className="card moderate";
+  }else{
+    status="Unsafe";
+    advice="Avoid outdoor activities. Wear a mask.";
+    card.className="card unsafe";
+  }
+
+  document.getElementById("aqi").innerText=aqi;
+  document.getElementById("status").innerText=status;
+  document.getElementById("advice").innerText=advice;
+  document.getElementById("time").innerText=
+    "Last updated: "+new Date().toLocaleString();
+
+  drawGraph(values);
+}
+
+function drawGraph(data){
+  let c=document.getElementById("graph");
+  let ctx=c.getContext("2d");
+  ctx.clearRect(0,0,c.width,c.height);
+
+  data.forEach((v,i)=>{
+    ctx.fillStyle="#007bff";
+    ctx.fillRect(i*110+40,200-v,50,v);
+  });
+}
+
+function toggleMode(){
+  if(document.body.style.background==="black"){
+    document.body.style.background="#eef6f7";
+    document.body.style.color="black";
+  }else{
+    document.body.style.background="black";
+    document.body.style.color="white";
+  }
+}
+</script>
+
+</body>
+</html>
